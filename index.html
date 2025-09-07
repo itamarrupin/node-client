@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Sum API Tester</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6fa;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .card {
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      padding: 20px;
+      width: 300px;
+    }
+    h1 {
+      font-size: 20px;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    label {
+      font-size: 14px;
+      display: block;
+      margin-bottom: 4px;
+    }
+    input[type=number], input[readonly] {
+      width: 100%;
+      padding: 8px;
+      margin-bottom: 12px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+    button {
+      width: 100%;
+      padding: 10px;
+      border: none;
+      background: #007bff;
+      color: #fff;
+      font-size: 16px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Sum Calculator</h1>
+    <label for="x">x (number)</label>
+    <input id="x" type="number" step="any" placeholder="Enter x" />
+
+    <label for="y">y (number)</label>
+    <input id="y" type="number" step="any" placeholder="Enter y" />
+
+    <label for="result">result</label>
+    <input id="result" type="text" readonly placeholder="Result will appear here" />
+
+    <button id="calcBtn">Calculate</button>
+  </div>
+
+  <script>
+    const xEl = document.getElementById('x');
+    const yEl = document.getElementById('y');
+    const resultEl = document.getElementById('result');
+    const btn = document.getElementById('calcBtn');
+    const BASE_URL = 'http://localhost:3000'
+    const ADD_URL = `${BASE_URL}/sum`;
+
+    async function calculate(){
+      const x = Number(xEl.value);
+      const y = Number(yEl.value);
+      const payload = { x, y };
+      try {
+        const resp = await fetch(ADD_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await resp.json();
+        resultEl.value = data.result;
+      } catch (e) {
+        resultEl.value = '';
+      }
+    }
+
+    btn.addEventListener('click', calculate);
+    [xEl, yEl].forEach(el => el.addEventListener('keydown', ev => {
+      if (ev.key === 'Enter') calculate();
+    }));
+  </script>
+</body>
+</html>

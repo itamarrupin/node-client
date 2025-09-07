@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Users</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6fa;
+      display: flex;
+      justify-content: center;
+      padding-top: 50px;
+    }
+    .container {
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      width: 500px;
+    }
+    input[type=text] {
+      width: 100%;
+      padding: 8px;
+      margin-bottom: 12px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+    button {
+      padding: 10px 20px;
+      font-size: 16px;
+      background: #007bff;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-bottom: 12px;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+    table, th, td {
+      border: 1px solid #ccc;
+    }
+    th, td {
+      padding: 8px;
+      text-align: left;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Search Users</h2>
+    <input type="text" id="searchName" placeholder="Enter name to search">
+    <button id="searchBtn">Search</button>
+
+    <h3>Add New User</h3>
+    <input type="text" id="addName" placeholder="Name">
+    <input type="text" id="addEmail" placeholder="Email">
+    <input type="text" id="addPhone" placeholder="Phone">
+    <button id="addBtn">Add User</button>
+
+    <table id="resultsTable" style="display:none">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Phone</th>
+        </tr>
+      </thead>
+      <tbody id="resultsBody"></tbody>
+    </table>
+  </div>
+
+  <script>
+    const searchBtn = document.getElementById('searchBtn');
+    const searchName = document.getElementById('searchName');
+    const resultsTable = document.getElementById('resultsTable');
+    const resultsBody = document.getElementById('resultsBody');
+
+    const addBtn = document.getElementById('addBtn');
+    const addName = document.getElementById('addName');
+    const addEmail = document.getElementById('addEmail');
+    const addPhone = document.getElementById('addPhone');
+
+    searchBtn.addEventListener('click', async () => {
+      const name = searchName.value.trim();
+      if(!name) return;
+
+      try {
+        const response = await fetch('http://localhost:3000/users/search', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name })
+        });
+        const users = await response.json();
+
+        resultsBody.innerHTML = '';
+
+        if(users.length === 0) {
+          resultsBody.innerHTML = '<tr><td colspan="4">No users found</td></tr>';
+        } else {
+          users.forEach(user => {
+            const row = document.createElement('tr');
+            row.innerHTML = `<td>${user.id}</td><td>${user.name}</td><td>${user.email}</td><td>${user.phone || ''}</td>`;
+            resultsBody.appendChild(row);
+          });
+        }
+        resultsTable.style.display = 'table';
+      } catch(err) {
+        console.error('Search error', err);
+      }
+    });
+
+    addBtn.addEventListener('click', async () => {
+      const name = addName.value.trim();
+      const email = addEmail.value.trim();
+      const phone = addPhone.value.trim();
+      if(!name || !email) return;
+
+      try {
+        const response = await fetch('http://localhost:3000/users/add', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, email, phone })
+        });
+        const newUser = await response.json();
+        alert(`User added with ID: ${newUser.id}`);
+
+        // Clear input fields
+        addName.value = '';
+        addEmail.value = '';
+        addPhone.value = '';
+      } catch(err) {
+        console.error('Add user error', err);
+      }
+    });
+  </script>
+</body>
+</html>
